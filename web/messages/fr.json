@@ -379,6 +379,8 @@
     "modalSub": "Rechargez votre carte avantages en quelques clics.",
     "modalNoticeTitle": "Service bientôt disponible",
     "modalNoticeBody": "La recharge en ligne est en cours de déploiement. Contactez-nous pour toute urgence.",
-    "modalContact": "Nous contacter"
+    "modalContact": "Nous contacter",
+    "previous": "Affiche précédente",
+    "next": "Affiche suivante"
   }
 }

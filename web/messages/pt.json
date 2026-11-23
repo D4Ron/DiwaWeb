@@ -379,6 +379,8 @@
     "modalSub": "Carregue o seu cartão de vantagens em poucos cliques.",
     "modalNoticeTitle": "Serviço brevemente disponível",
     "modalNoticeBody": "O carregamento online está em fase de implementação. Contacte-nos em caso de urgência.",
-    "modalContact": "Contacte-nos"
+    "modalContact": "Contacte-nos",
+    "previous": "Cartaz anterior",
+    "next": "Cartaz seguinte"
   }
 }

@@ -379,6 +379,8 @@
     "modalSub": "Top up your benefits card in a few clicks.",
     "modalNoticeTitle": "Service coming soon",
     "modalNoticeBody": "Online top-up is currently being rolled out. Contact us if you need it urgently.",
-    "modalContact": "Contact us"
+    "modalContact": "Contact us",
+    "previous": "Previous poster",
+    "next": "Next poster"
   }
 }
