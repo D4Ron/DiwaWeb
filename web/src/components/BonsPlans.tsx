@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { BonPlanCard, BonPlanContent } from "@/lib/bonplan";
+import { type BonPlanCard, type BonPlanContent, DEFAULT_PAGE } from "@/lib/bonplan";
 
 /**
  * Bons Plans — layout ported one-to-one from kapiconsult.tg/bons-plans.
@@ -44,7 +44,10 @@ export function BonsPlans({
   const posters = content
     ? content.posters.map((p) => ({ key: p.id, src: p.image, title: p.title, badge: p.badge ?? t("badge") }))
     : POSTERS.map((p) => ({ key: p.key, src: p.src, title: t(`posters.${p.key}`), badge: t("badge") }));
-  const cards: BonPlanCard[] = content
+  // Layout set in the Bon Plan admin (texts: null = this site's own translated text).
+  const page = content?.page ?? DEFAULT_PAGE;
+  const tx = page.texts;
+  const allCards: BonPlanCard[] = content
     ? content.cards
     : [
         {
@@ -57,6 +60,7 @@ export function BonsPlans({
           linkLabel: t("tipLink"),
         },
       ];
+  const cards = page.showCards ? allCards : [];
   const [zencard, setZencard] = useState(false);
   // Index of the poster open in the viewer, as on Kapi's page (arrows + counter).
   const [view, setView] = useState<number | null>(null);
@@ -97,13 +101,18 @@ export function BonsPlans({
         <div className="bp-orb bp-orb-2" />
 
         <div className="bp-container bp-hero-in">
-          <div className="bp-eyebrow">Diwa Industries</div>
+          <div className="bp-eyebrow">{tx.heroEyebrow ?? "Diwa Industries"}</div>
           <h1 className="bp-title">
-            {t("title")} <span className="bp-shimmer">{t("titleAnd")}</span>{" "}
-            {t("titleTail")}
+            {tx.heroTitle ?? (
+              <>
+                {t("title")} <span className="bp-shimmer">{t("titleAnd")}</span>{" "}
+                {t("titleTail")}
+              </>
+            )}
           </h1>
-          <p className="bp-sub">{t("sub")}</p>
+          <p className="bp-sub">{tx.heroText ?? t("sub")}</p>
 
+          {page.showZencardButton ? (
           <div className="bp-cta-wrap">
             <button
               type="button"
@@ -124,10 +133,12 @@ export function BonsPlans({
                 <rect x="2" y="5" width="20" height="14" rx="3" />
                 <path d="M2 10h20" />
               </svg>
-              {t("topUp")}
+              {tx.buttonLabel ?? t("topUp")}
             </button>
           </div>
+          ) : null}
 
+          {page.showCounter ? (
           <div className="bp-stats">
             <div className="bp-stat">
               <div className="bp-stat-n">{posters.length + cards.length}</div>
@@ -139,6 +150,7 @@ export function BonsPlans({
               <div className="bp-stat-l">{t("statCard")}</div>
             </div>
           </div>
+          ) : null}
         </div>
       </section>
 
@@ -146,11 +158,11 @@ export function BonsPlans({
       <section className="bp-section">
         <div className="bp-container">
           <div className="bp-section-head">
-            <span className="bp-tag">{t("sectionTag")}</span>
-            <h2 className="bp-section-title">{t("sectionTitle")}</h2>
+            <span className="bp-tag">{tx.sectionEyebrow ?? t("sectionTag")}</span>
+            <h2 className="bp-section-title">{tx.sectionTitle ?? t("sectionTitle")}</h2>
           </div>
 
-          <div className="bp-grid">
+          <div className={page.columns === 3 ? "bp-grid bp-grid-3" : "bp-grid"}>
             {posters.map((poster, i) => {
               const title = poster.title;
               return (
