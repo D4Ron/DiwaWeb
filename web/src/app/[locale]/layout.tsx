@@ -94,7 +94,7 @@ export default async function LocaleLayout({
   };
 
   return (
-    <html lang={locale} className={urbanist.variable}>
+    <html lang={locale} className={urbanist.variable} suppressHydrationWarning>
       <body className="bg-paper text-ink-2 antialiased">
         {/*
           Marks the document as scripted before first paint. The scroll-reveal
