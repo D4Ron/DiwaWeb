@@ -5,18 +5,14 @@ import { useTranslations } from "next-intl";
 import { type BonPlanCard, type BonPlanContent, DEFAULT_PAGE } from "@/lib/bonplan";
 
 /**
- * Bons Plans — layout ported one-to-one from kapiconsult.tg/bons-plans.
+ * Bons Plans, in the site's own design.
  *
- * The visual design, colours and typography are Kapi's, because the brief was
- * to reproduce the page. The copy, however, now comes from the message files
- * so the page switches with the locale like every other page on the site.
+ * Posters, text cards and the page layout (texts, counter, ZenCard button,
+ * tip cards, 3 or 4 columns) come from the group's Bon Plan API when the
+ * page passes `content`; otherwise the local set below is shown. A text left
+ * empty in the admin falls back to this site's message files.
  *
- * Everything Kapi-specific is scoped under `.bp-scope` so none of it leaks
- * into the rest of the site: the gold/deep-blue variables, the Playfair
- * display face and the card styles all stop at this component's boundary.
- *
- * Posters and text cards come from the group's Bon Plan API when the page
- * passes `content`; otherwise the local set below is shown.
+ * Styles are in bons-plans.css, scoped under `.bp-scope`.
  */
 
 const TIP_URL =
@@ -96,11 +92,9 @@ export function BonsPlans({
   return (
     <div className="bp-scope">
       {/* ---------------------------- hero ---------------------------- */}
-      <section className="bp-hero">
-        <div className="bp-orb bp-orb-1" />
-        <div className="bp-orb bp-orb-2" />
-
-        <div className="bp-container bp-hero-in">
+      <section className="bp-hero az-sky">
+        <div className={`bp-container bp-hero-in ${posters.length ? "" : "bp-hero-solo"}`}>
+          <div>
           <div className="bp-eyebrow">{tx.heroEyebrow ?? "Diwa Industries"}</div>
           <h1 className="bp-title">
             {tx.heroTitle ?? (
@@ -119,19 +113,8 @@ export function BonsPlans({
               onClick={() => setZencard(true)}
               className="bp-cta"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <rect x="2" y="5" width="20" height="14" rx="3" />
-                <path d="M2 10h20" />
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden className="bp-icon">
+                <path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM3 10h18M7 15h4" />
               </svg>
               {tx.buttonLabel ?? t("topUp")}
             </button>
@@ -146,10 +129,19 @@ export function BonsPlans({
             </div>
             <div className="bp-stat-div" />
             <div className="bp-stat">
-              <div className="bp-stat-n bp-stat-gold">ZenCard</div>
+              <div className="bp-stat-n">ZenCard</div>
               <div className="bp-stat-l">{t("statCard")}</div>
             </div>
           </div>
+          ) : null}
+          </div>
+          {posters.length ? (
+            <div className="bp-fan" aria-hidden>
+              {posters.slice(0, 3).map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={p.key} src={p.src} alt="" />
+              ))}
+            </div>
           ) : null}
         </div>
       </section>
@@ -188,22 +180,13 @@ export function BonsPlans({
                       loading="lazy"
                     />
                     <div className="bp-overlay">
-                      <span className="bp-overlay-text">🔍 {t("enlarge")}</span>
+                      <span className="bp-overlay-text">{t("enlarge")}</span>
                     </div>
                     <div className="bp-footer">
                       <span className="bp-name">{title}</span>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="var(--bp-blue-mid)"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        aria-hidden
-                      >
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                      </svg>
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden className="bp-icon">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
                     </div>
                   </button>
                 </div>
@@ -219,7 +202,11 @@ export function BonsPlans({
                 style={{ animationDelay: `${(posters.length + i) * 0.05}s` }}
               >
                 <div className="bp-text-card">
-                  <div className="bp-text-icon">💡</div>
+                  <div className="bp-text-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden className="bp-icon">
+                <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />
+              </svg>
+                  </div>
                   {card.badge ? <span className="bp-text-badge">{card.badge}</span> : null}
                   <h3 className="bp-text-title">{card.title}</h3>
                   {card.text ? <p className="bp-text-body">{card.text}</p> : null}
@@ -255,17 +242,25 @@ export function BonsPlans({
             >
               ✕
             </button>
-            <div className="bp-modal-icon">💳</div>
+            <div className="bp-modal-icon">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden className="bp-icon">
+                <path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM3 10h18M7 15h4" />
+              </svg>
+            </div>
             <h2 className="bp-modal-title">{t("modalTitle")}</h2>
             <p className="bp-modal-sub">{t("modalSub")}</p>
             <div className="bp-notice">
-              <div className="bp-notice-icon">🚧</div>
+              <div className="bp-notice-icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden className="bp-icon">
+                <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM12 7v5l3 2" />
+              </svg>
+              </div>
               <div className="bp-notice-title">{t("modalNoticeTitle")}</div>
               <div className="bp-notice-body">{t("modalNoticeBody")}</div>
             </div>
             <div className="bp-modal-actions">
               <a href={contactHref} className="bp-modal-primary">
-                📞 {t("modalContact")}
+                {t("modalContact")}
               </a>
               <button
                 type="button"

@@ -17,7 +17,8 @@
     "contact": "Contacto",
     "skip": "Ir para o conteúdo",
     "language": "Escolha do idioma",
-    "menu": "Menu"
+    "menu": "Menu",
+    "loading": "A carregar"
   },
   "hero": {
     "eyebrow": "Blitta · Região Central · Togo",
@@ -382,5 +383,89 @@
     "modalContact": "Contacte-nos",
     "previous": "Cartaz anterior",
     "next": "Cartaz seguinte"
+  },
+  "home": {
+    "scroll": "Deslizar",
+    "lines": {
+      "manufacturing": {
+        "title": "Fabrico",
+        "body": "Botijas GPL de 3 a 50 kg"
+      },
+      "requalification": {
+        "title": "Requalificação",
+        "body": "Até 3 600 botijas por dia"
+      },
+      "co2": {
+        "title": "CO₂ e gases inertes",
+        "body": "Alimentar e industrial"
+      },
+      "accessories": {
+        "title": "Acessórios",
+        "body": "Jaulas, expositores, fogões"
+      }
+    },
+    "process": {
+      "kicker": "O nosso processo industrial",
+      "title": "Da chapa à entrega",
+      "lead": "Cada botija segue a mesma cadeia, controlada em cada etapa — nova ou requalificada.",
+      "production": "Fabrico",
+      "requalification": "Requalificação",
+      "stepsProduction": [
+        "Aprovisionamento",
+        "Corte",
+        "Soldadura",
+        "Controlo de qualidade",
+        "Ensaio hidráulico",
+        "Pintura",
+        "Marcação",
+        "Entrega"
+      ],
+      "stepsRequalification": [
+        "Receção",
+        "Inspeção",
+        "Ensaio hidráulico",
+        "Reabilitação",
+        "Decapagem e pintura",
+        "Rebranding",
+        "Controlo final",
+        "Entrega"
+      ]
+    },
+    "drag": "Arraste para rodar",
+    "anatomy": {
+      "kicker": "Vista explodida",
+      "title": "O que mantém uma botija firme",
+      "valve": {
+        "title": "A válvula da botija",
+        "body": "Abre, fecha e isola o gás. É a peça mais manuseada da botija."
+      },
+      "collar": {
+        "title": "A gola",
+        "body": "Um anel de aço que protege a válvula dos choques e serve de pega."
+      },
+      "upper": {
+        "title": "Os cascos",
+        "body": "Dois meios-cascos de aço, moldados e depois unidos borda a borda."
+      },
+      "weld": {
+        "title": "A soldadura",
+        "body": "Fecha o recipiente. É controlada antes do ensaio hidráulico."
+      },
+      "foot": {
+        "title": "A base",
+        "body": "Estabiliza a botija e mantém o fundo afastado do chão e da humidade."
+      }
+    },
+    "range": {
+      "title": "Cinco tamanhos, da casa à fábrica",
+      "body": "Cada tamanho pode ser pintado e marcado nas cores do distribuidor.",
+      "u3": "Reserva",
+      "u6": "Casa",
+      "u12": "Casa, restauração",
+      "u25": "Restauração, oficina",
+      "u50": "Indústria",
+      "note": "Modelos 3D ilustrativos: cores e proporções a título indicativo."
+    },
+    "loop": "Uma botija requalificada volta ao serviço"
   }
 }

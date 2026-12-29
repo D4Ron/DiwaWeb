@@ -1,3 +1,5 @@
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { Img as Image } from "@/components/Img";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CountUp, Reveal, Stagger, StaggerItem } from "@/components/Motion";
@@ -21,7 +23,7 @@ export default async function AboutPage({
   setRequestLocale(locale);
   const t = await getTranslations("about");
   const v = await getTranslations("vision");
-  const loc = locale as "fr" | "en";
+  const loc = locale as Locale;
 
   const values = ["safety", "quality", "innovation", "environment"] as const;
 
@@ -33,6 +35,7 @@ export default async function AboutPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/facility/blitta-plant-visit-2021.jpg"
+        art="about"
       />
 
       {/* -------------------------- Mission --------------------------- */}
@@ -150,7 +153,7 @@ export default async function AboutPage({
       <section className="py-24 sm:py-28">
         <Container className="grid items-center gap-14 md:grid-cols-2">
           <Reveal>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-2xl">
+            <div className="wipe relative aspect-[3/2] overflow-hidden rounded-2xl">
               <Image
                 src="/images/facility/blitta-plant-visit-2021.jpg"
                 alt={t("plantAlt")}
@@ -257,7 +260,7 @@ export default async function AboutPage({
               {t("ctaBody")}
             </p>
             <Button
-              href={locale === "fr" ? "/contact" : "/en/contact"}
+              href={getPathname({ locale: locale as Locale, href: "/contact" })}
               variant="white"
               className="mt-9"
             >

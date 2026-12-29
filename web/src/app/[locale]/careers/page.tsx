@@ -29,6 +29,7 @@ export default async function CareersPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/people/loading-team.jpg"
+        art="careers"
       />
 
       <section className="py-24 sm:py-28">

@@ -6,7 +6,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Loader } from "@/components/Loader";
+import { ScrollProgress } from "@/components/Motion";
 import "../globals.css";
+import "../site.css";
 
 // Urbanist is the brand face already in use on the live site. Open Sans,
 // which Divi injected alongside it, is deliberately not carried over.
@@ -53,7 +56,7 @@ export async function generateMetadata({
     openGraph: {
       title: t("title"),
       description: t("description"),
-      locale: locale === "fr" ? "fr_FR" : "en_GB",
+      locale: ({ fr: "fr_FR", en: "en_GB", pt: "pt_PT" } as Record<string, string>)[locale] ?? "fr_FR",
       type: "website",
       siteName: "Diwa Industries",
     },
@@ -94,18 +97,32 @@ export default async function LocaleLayout({
   };
 
   return (
-    <html lang={locale} className={urbanist.variable} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={urbanist.variable}
+      suppressHydrationWarning
+    >
       <body className="bg-paper text-ink-2 antialiased">
         {/*
           Marks the document as scripted before first paint. The scroll-reveal
           rules in globals.css hang off `html.js`, so if this never runs every
           section simply renders visible instead of waiting on an observer.
         */}
+        {/*
+          Also decides whether the loader plays: once per browser session,
+          never under reduced motion. `seen` hides it and zeroes the intro
+          delay the hero entrances otherwise wait for.
+        */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add('js')`,
+            // The 4.5s timeout clears the intro offset only after every hero
+            // entrance has finished; clearing it sooner would make running
+            // animations jump ahead.
+            __html: `(function(){var d=document.documentElement;d.classList.add('js');try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||sessionStorage.getItem('diwa-seen')){d.classList.add('seen')}else{sessionStorage.setItem('diwa-seen','1');setTimeout(function(){d.classList.add('seen')},4500)}}catch(e){d.classList.add('seen')}})()`,
           }}
         />
+        <Loader label={t("loading")} />
+        <ScrollProgress />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}

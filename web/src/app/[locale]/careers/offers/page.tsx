@@ -1,3 +1,5 @@
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Reveal, Stagger, StaggerItem } from "@/components/Motion";
@@ -13,7 +15,7 @@ export default async function OffersPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("offers");
-  const loc = locale as "fr" | "en";
+  const loc = locale as Locale;
 
   return (
     <>
@@ -22,6 +24,7 @@ export default async function OffersPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/people/loading-team.jpg"
+        art="careers"
       />
 
       <section className="py-24 sm:py-28">
@@ -129,11 +132,10 @@ export default async function OffersPage({
               {t("spontaneousBody")}
             </p>
             <Button
-              href={
-                locale === "fr"
-                  ? "/carrieres/candidature-spontanee"
-                  : "/en/careers/spontaneous-application"
-              }
+              href={getPathname({
+                locale: locale as Locale,
+                href: "/careers/spontaneous-application",
+              })}
               variant="white"
               className="mt-9"
             >

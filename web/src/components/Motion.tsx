@@ -147,7 +147,9 @@ export function CountUp({
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          setValue(0);
+          // No setValue(0) here: the first animation frame produces the zero.
+          // If frames never arrive (a throttled background tab), the figure
+          // simply stays at its real value instead of being stuck on "0".
           run();
           io.disconnect();
         }
@@ -170,70 +172,230 @@ export function CountUp({
   );
 }
 
+
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /**
- * Ambient marquee for the certification strip. What moves past is the
- * credibility argument, so this carries information rather than decoration.
+ * Thin bar along the top edge showing how far down the page you are.
+ * Writes a single CSS variable per frame; the bar itself is pure CSS.
  */
-export function Marquee({ items }: { items: string[] }) {
-  const doubled = [...items, ...items];
+export function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      el.style.setProperty("--progress", String(max > 0 ? window.scrollY / max : 0));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <div ref={ref} aria-hidden className="scroll-progress" />;
+}
+
+/**
+ * Moves its content a fraction of the scroll distance, so a background
+ * drifts slower than the page. Only works while on screen, and does
+ * nothing at all under reduced motion.
+ */
+export function Parallax({
+  children,
+  speed = 0.12,
+  className = "",
+}: {
+  children: ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+
+    let frame = 0;
+    let visible = true;
+
+    const update = () => {
+      frame = 0;
+      if (!visible) return;
+      const rect = el.parentElement?.getBoundingClientRect() ?? el.getBoundingClientRect();
+      const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -speed;
+      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) onScroll();
+    });
+    io.observe(el);
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [speed]);
 
   return (
-    <div className="marquee group relative overflow-hidden">
-      <div className="marquee-track flex w-max gap-10 group-hover:[animation-play-state:paused]">
-        {doubled.map((item, i) => (
-          <span
-            key={`${item}-${i}`}
-            className="flex items-center gap-3 text-[11px] tracking-[0.14em] whitespace-nowrap text-white/55 uppercase"
-          >
-            <span aria-hidden className="bg-indigo-light h-1 w-1 rounded-full" />
-            {item}
-          </span>
-        ))}
-      </div>
+    <div ref={ref} className={`will-change-transform ${className}`}>
+      {children}
     </div>
   );
 }
 
 /**
- * Stands in for the hero video loop until the real one is produced: a slow
- * crossfade across plant frames, paired with the CSS Ken Burns drift. The
- * first frame renders at full opacity server-side, so the hero is never
- * blank regardless of JavaScript.
+ * The production chain as a line that draws itself across the band, with
+ * each step lighting up as the line reaches it. Two flows — new cylinders
+ * and requalification — on a tab switch that replays the drawing.
+ *
+ * Server-rendered with the first flow visible, so the steps are in the HTML
+ * whether or not this hydrates.
  */
-export function HeroRotator({
-  images,
-  interval = 7000,
+export function ProcessLine({
+  flows,
 }: {
-  images: string[];
-  interval?: number;
+  flows: { id: string; label: string; steps: string[]; icons?: ReactNode[] }[];
 }) {
-  const [index, setIndex] = useState(0);
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (images.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const id = setInterval(
-      () => setIndex((i) => (i + 1) % images.length),
-      interval,
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
     );
-    return () => clearInterval(id);
-  }, [images.length, interval]);
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Switching flows has to *snap* back to the start, not animate back to
+  // it: the new list mounts disarmed, with transitions switched off, and is
+  // re-armed two frames later so the drawing plays forward from zero.
+  const [armed, setArmed] = useState(true);
+  const choose = (i: number) => {
+    if (i === active) return;
+    setArmed(false);
+    setActive(i);
+  };
+  useEffect(() => {
+    if (armed) return;
+    // Force the reset styles to be computed, then re-arm. Deliberately not
+    // requestAnimationFrame: rAF is throttled in background tabs and some
+    // webviews, and if it never fired the steps would stay dimmed for good.
+    void ref.current?.offsetWidth;
+    const id = setTimeout(() => setArmed(true), 30);
+    return () => clearTimeout(id);
+  }, [armed]);
+
+  const flow = flows[active];
 
   return (
-    <>
-      {images.map((src, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={src}
-          src={src}
-          alt=""
+    <div ref={ref}>
+      <div
+        role="tablist"
+        aria-label={flows.map((f) => f.label).join(" / ")}
+        className="mb-12 inline-flex rounded-full border border-white/15 bg-white/5 p-1"
+      >
+        {flows.map((f, i) => (
+          <button
+            key={f.id}
+            role="tab"
+            type="button"
+            aria-selected={i === active}
+            onClick={() => choose(i)}
+            className={`rounded-full px-5 py-2 text-[13px] font-semibold transition-colors duration-300 ${
+              i === active ? "bg-white text-navy" : "text-white/65 hover:text-white"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="tabpanel"
+        className={`process relative ${inView && armed ? "in" : ""} ${armed ? "" : "process-reset"}`}
+      >
+        {/* the track: across on desktop, down on mobile */}
+        <div
           aria-hidden
-          fetchPriority={i === 0 ? "high" : "low"}
-          className="animate-kenburns absolute inset-0 h-full w-full object-cover transition-opacity duration-[2600ms] ease-in-out"
-          style={{ opacity: i === index ? 1 : 0 }}
+          className="absolute top-[11px] right-0 left-0 hidden h-px bg-white/12 lg:block"
         />
-      ))}
-    </>
+        <div
+          aria-hidden
+          className="process-track bg-indigo-light absolute top-[11px] right-0 left-0 hidden h-[2px] lg:block"
+        />
+        <div
+          aria-hidden
+          className="absolute top-0 bottom-0 left-[11px] w-px bg-white/12 lg:hidden"
+        />
+        <div
+          aria-hidden
+          className="process-track bg-indigo-light absolute top-0 bottom-0 left-[11px] w-[2px] lg:hidden"
+        />
+
+        <ol
+          key={flow.id}
+          className="relative grid gap-7 lg:grid-cols-8 lg:gap-4"
+        >
+          {flow.steps.map((step, i) => (
+            <li
+              key={step}
+              className="flex items-start gap-5 lg:flex-col lg:gap-5"
+              style={{ ["--i" as string]: i }}
+            >
+              <span
+                aria-hidden
+                className="process-dot bg-navy relative z-10 flex h-[24px] w-[24px] flex-none items-center justify-center rounded-full border border-white/25"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
+              </span>
+              <div className="process-label">
+                {flow.icons?.[i]}
+                <p className="text-indigo-light text-[11px] font-bold tracking-[0.14em] tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <p className="mt-1.5 text-[15px] leading-snug font-semibold text-white">
+                  {step}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
+

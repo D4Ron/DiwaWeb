@@ -28,6 +28,7 @@ export default async function SustainabilityPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/people/loading-team.jpg"
+        art="sustainability"
       />
 
       {/* The one page that leads in works green rather than indigo. */}
@@ -51,7 +52,7 @@ export default async function SustainabilityPage({
               }`}
             >
               <Reveal>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                <div className="wipe relative aspect-[4/3] overflow-hidden rounded-2xl">
                   <Image
                     src={pillar.image}
                     alt=""

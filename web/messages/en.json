@@ -17,7 +17,8 @@
     "offers": "Job offers",
     "spontaneous": "Spontaneous application",
     "bonsPlans": "Bons Plans",
-    "about": "About"
+    "about": "About",
+    "loading": "Loading"
   },
   "hero": {
     "eyebrow": "Blitta · Central Region · Togo",
@@ -382,5 +383,89 @@
     "modalContact": "Contact us",
     "previous": "Previous poster",
     "next": "Next poster"
+  },
+  "home": {
+    "scroll": "Scroll",
+    "lines": {
+      "manufacturing": {
+        "title": "Manufacturing",
+        "body": "LPG cylinders from 3 to 50 kg"
+      },
+      "requalification": {
+        "title": "Requalification",
+        "body": "Up to 3,600 cylinders a day"
+      },
+      "co2": {
+        "title": "CO₂ & inert gases",
+        "body": "Food-grade and industrial"
+      },
+      "accessories": {
+        "title": "Accessories",
+        "body": "Cages, display stands, burners"
+      }
+    },
+    "process": {
+      "kicker": "Our industrial process",
+      "title": "From steel sheet to delivery",
+      "lead": "Every cylinder follows the same chain, checked at every stage — new or requalified.",
+      "production": "Manufacturing",
+      "requalification": "Requalification",
+      "stepsProduction": [
+        "Sourcing",
+        "Cutting",
+        "Welding",
+        "Quality control",
+        "Hydraulic test",
+        "Painting",
+        "Marking",
+        "Delivery"
+      ],
+      "stepsRequalification": [
+        "Intake",
+        "Inspection",
+        "Hydraulic test",
+        "Refurbishment",
+        "Blasting & painting",
+        "Rebranding",
+        "Final check",
+        "Delivery"
+      ]
+    },
+    "drag": "Drag to rotate",
+    "anatomy": {
+      "kicker": "Exploded view",
+      "title": "What holds a cylinder together",
+      "valve": {
+        "title": "The cylinder valve",
+        "body": "It opens, closes and isolates the gas. No other part is handled as often."
+      },
+      "collar": {
+        "title": "The collar",
+        "body": "A steel ring that shields the valve from knocks and doubles as a handle."
+      },
+      "upper": {
+        "title": "The shells",
+        "body": "Two steel half-shells, formed and then joined edge to edge."
+      },
+      "weld": {
+        "title": "The weld",
+        "body": "It closes the vessel. It is checked before the hydraulic test."
+      },
+      "foot": {
+        "title": "The foot ring",
+        "body": "It keeps the cylinder steady and its base clear of the ground and damp."
+      }
+    },
+    "range": {
+      "title": "Five sizes, from kitchen to factory",
+      "body": "Every size can be painted and marked in the distributor’s colours.",
+      "u3": "Backup",
+      "u6": "Home",
+      "u12": "Home, catering",
+      "u25": "Catering, workshop",
+      "u50": "Industry",
+      "note": "Illustrative 3D models: colours and proportions are indicative."
+    },
+    "loop": "A requalified cylinder goes back into service"
   }
 }

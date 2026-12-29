@@ -19,12 +19,13 @@ export async function generateMetadata({
 }
 
 /**
- * Layout ported one-to-one from kapiconsult.tg/bons-plans at the client's
- * request. The copy is translated and switches with the locale.
- *
- * Playfair Display and DM Sans are loaded here rather than in the root layout
- * so the rest of the site keeps Urbanist alone.
+ * Re-rendered at most once a minute. This also matters when BONPLAN_URL is
+ * only set on the running server (Docker): the page is built without it, and
+ * would otherwise keep the local posters until the next build.
  */
+export const revalidate = 60;
+
+/** Posters, text cards and layout come from the group's Bon Plan admin. */
 export default async function BonsPlansPage({
   params,
 }: {
@@ -40,12 +41,6 @@ export default async function BonsPlansPage({
     locale === "fr" ? "/contact" : locale === "pt" ? "/pt/contacto" : "/en/contact";
 
   return (
-    <>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;600;700&display=swap"
-      />
-      <BonsPlans contactHref={contactHref} content={content} />
-    </>
+    <BonsPlans contactHref={contactHref} content={content} />
   );
 }

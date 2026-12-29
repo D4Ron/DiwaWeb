@@ -73,7 +73,7 @@ export function WaveBand({
 }) {
   return (
     <section
-      className={`bg-indigo relative overflow-hidden px-6 py-28 text-white sm:py-32 ${className}`}
+      className={`wave-band bg-indigo relative overflow-hidden px-6 py-28 text-white sm:py-32 ${className}`}
     >
       <Wave fill={adjacent} position="top" />
       <div className="relative z-20 mx-auto max-w-[900px] text-center">

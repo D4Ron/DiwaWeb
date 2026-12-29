@@ -5,7 +5,8 @@
  * (Sites → the site → Connexion du site), e.g. https://api.example/v1/sites/diwa?key=pk_…
  * (BONPLAN_API_URL + BONPLAN_KEY + BONPLAN_SITE are still accepted.) When it is unset, or the API
  * cannot be reached, callers get null and keep their own local content. Reads are cached 60 s and
- * tagged, so the API's revalidation webhook can refresh them at once (`bonplan:<site>`).
+ * tagged (`bonplan:<site>`), so the API's webhook, received in src/app/api/bonplan/revalidate,
+ * refreshes them at once.
  */
 export type BonPlanPoster = { id: string; title: string; image: string; badge: string | null; url: string | null };
 export type BonPlanCard = {

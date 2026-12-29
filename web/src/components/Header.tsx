@@ -73,8 +73,12 @@ export function Header() {
   };
 
   return (
-    <header className="border-rule bg-paper/92 sticky top-0 z-50 border-b backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-[1180px] items-center justify-between gap-6 px-6 sm:px-10">
+    <header
+      className="az-header"
+    >
+      <div
+        className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-6 px-6"
+      >
         <Link
           href="/"
           className="flex flex-none items-center"
@@ -87,7 +91,7 @@ export function Header() {
             width={340}
             height={220}
             priority
-            className="h-11 w-auto"
+            className="h-9 w-auto"
           />
         </Link>
 
@@ -201,7 +205,7 @@ export function Header() {
       </div>
 
       {open ? (
-        <nav className="border-rule bg-paper border-t lg:hidden">
+        <nav className="az-glass mt-2 rounded-3xl lg:hidden">
           <div className="mx-auto flex max-w-[1180px] flex-col px-6 py-3 sm:px-10">
             {LINKS.map((link) => (
               <div key={link.key} className="border-rule/60 border-b">

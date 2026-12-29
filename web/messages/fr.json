@@ -17,7 +17,8 @@
     "offers": "Offres d'emploi",
     "spontaneous": "Candidature spontanée",
     "bonsPlans": "Bons Plans",
-    "about": "À propos"
+    "about": "À propos",
+    "loading": "Chargement"
   },
   "hero": {
     "eyebrow": "Blitta · Région Centrale · Togo",
@@ -382,5 +383,89 @@
     "modalContact": "Nous contacter",
     "previous": "Affiche précédente",
     "next": "Affiche suivante"
+  },
+  "home": {
+    "scroll": "Défiler",
+    "lines": {
+      "manufacturing": {
+        "title": "Fabrication",
+        "body": "Bouteilles GPL de 3 à 50 kg"
+      },
+      "requalification": {
+        "title": "Requalification",
+        "body": "Jusqu'à 3 600 bouteilles par jour"
+      },
+      "co2": {
+        "title": "CO₂ & gaz inertes",
+        "body": "Alimentaire et industriel"
+      },
+      "accessories": {
+        "title": "Accessoires",
+        "body": "Cages, présentoirs, foyers"
+      }
+    },
+    "process": {
+      "kicker": "Notre processus industriel",
+      "title": "De la tôle à la livraison",
+      "lead": "Chaque bouteille suit la même chaîne, contrôlée à chaque étape — qu'elle soit neuve ou requalifiée.",
+      "production": "Fabrication",
+      "requalification": "Requalification",
+      "stepsProduction": [
+        "Approvisionnement",
+        "Découpage",
+        "Soudure",
+        "Contrôle qualité",
+        "Épreuve hydraulique",
+        "Peinture",
+        "Marquage",
+        "Livraison"
+      ],
+      "stepsRequalification": [
+        "Réception",
+        "Inspection",
+        "Épreuve hydraulique",
+        "Réhabilitation",
+        "Sablage et peinture",
+        "Rebranding",
+        "Contrôle final",
+        "Livraison"
+      ]
+    },
+    "drag": "Faites glisser pour tourner",
+    "anatomy": {
+      "kicker": "Vue éclatée",
+      "title": "Ce qui fait tenir une bouteille",
+      "valve": {
+        "title": "Le robinet de bouteille",
+        "body": "Il ouvre, ferme et isole le gaz. C’est la pièce la plus manipulée de la bouteille."
+      },
+      "collar": {
+        "title": "La collerette",
+        "body": "Un anneau d’acier qui protège le robinet des chocs et sert de poignée."
+      },
+      "upper": {
+        "title": "Les coques",
+        "body": "Deux demi-coques en acier, mises en forme puis assemblées bord à bord."
+      },
+      "weld": {
+        "title": "La soudure",
+        "body": "Elle ferme l’enveloppe. Elle est contrôlée avant l’épreuve hydraulique."
+      },
+      "foot": {
+        "title": "Le pied",
+        "body": "Il stabilise la bouteille et tient le fond à l’écart du sol et de l’humidité."
+      }
+    },
+    "range": {
+      "title": "Cinq tailles, du foyer à l’usine",
+      "body": "Chaque taille peut être peinte et marquée aux couleurs du distributeur.",
+      "u3": "Appoint",
+      "u6": "Foyer",
+      "u12": "Foyer, restauration",
+      "u25": "Restauration, atelier",
+      "u50": "Industrie",
+      "note": "Modèles 3D illustratifs : couleurs et proportions données à titre indicatif."
+    },
+    "loop": "Une bouteille requalifiée repart en service"
   }
 }

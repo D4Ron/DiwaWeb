@@ -1,6 +1,37 @@
 import { Img as Image } from "@/components/Img";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { PageArt, type ArtName } from "./Drawings";
 import { Reveal } from "./Motion";
+import { Scene3D } from "./three/Scene3D";
+
+/**
+ * Splits a headline into words that each rise out of their own mask.
+ * Pure CSS, server-rendered: the words are real text in the HTML, and the
+ * animation runs with or without JavaScript. `base` is the delay before the
+ * first word, in seconds; the loader's intro offset is added on top.
+ */
+export function SplitWords({ text, base = 0.2 }: { text: string; base?: number }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((word, i) => (
+        <span key={`${word}-${i}`}>
+          <span
+            className="split-word"
+            style={{ ["--i" as string]: i, ["--base" as string]: `${base}s` } as CSSProperties}
+          >
+            <span>{word}</span>
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Style helper for pieces that should wait for the loader on first visit. */
+export const introDelay = (ms: number) =>
+  ({ ["--delay" as string]: `${ms}ms` }) as CSSProperties;
 
 /** Page shell — one max width for the whole site. */
 export function Container({
@@ -34,7 +65,7 @@ export function Kicker({
 
   return (
     <p
-      className={`mb-3 text-[11px] font-semibold tracking-[0.17em] uppercase ${colour}`}
+      className={`kicker mb-3 text-[11px] font-semibold tracking-[0.17em] uppercase ${colour}`}
     >
       {children}
     </p>
@@ -58,9 +89,11 @@ export function SectionHead({
   const centred = align === "center";
 
   return (
-    <Reveal className={centred ? "text-center" : undefined}>
+    <Reveal className={`section-head ${centred ? "text-center" : ""}`}>
       {kicker ? <Kicker tone={tone}>{kicker}</Kicker> : null}
-      <h2 className={tone === "white" ? "text-white" : undefined}>{title}</h2>
+      <h2 className={`mask-heading ${tone === "white" ? "text-white" : ""}`}>
+        <span>{title}</span>
+      </h2>
       <div
         className={`animate-rule mt-6 h-[3px] w-14 rounded-full ${
           tone === "white" ? "bg-white/70" : "bg-indigo"
@@ -79,48 +112,56 @@ export function SectionHead({
   );
 }
 
-/**
- * Inner-page hero. Shorter than the homepage's, and static rather than
- * rotating — the video slot belongs to the landing page alone.
- */
+/** Inner-page hero: photo in a frame with a line drawing (for products, the 3D models). */
 export function PageHero({
   eyebrow,
   title,
   lead,
   image,
+  art,
 }: {
   eyebrow: string;
   title: string;
   lead?: string;
   image: string;
+  /** Line drawing on the glass card; left out, the photo stands alone. */
+  art?: ArtName;
 }) {
   return (
-    <header className="relative overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <Image
-          src={image}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="animate-kenburns object-cover"
-        />
-        <div className="from-navy/95 via-navy/85 to-navy/50 absolute inset-0 bg-gradient-to-r" />
-      </div>
-
-      <Container className="relative z-10 py-24 sm:py-32">
-        <p className="animate-rise-sm mb-5 text-[11px] font-semibold tracking-[0.2em] text-white/60 uppercase [animation-delay:100ms]">
-          {eyebrow}
-        </p>
-        <h1 className="max-w-[17ch] text-[clamp(34px,4.6vw,58px)] leading-[1.06] text-white [animation-delay:280ms] motion-safe:animate-[diwa-rise_1600ms_var(--ease-soft)_both]">
-          {title}
-        </h1>
-        <div className="animate-rule bg-indigo-light mt-7 h-[3px] w-16 rounded-full [animation-delay:800ms]" />
-        {lead ? (
-          <p className="mt-7 max-w-[58ch] text-lg leading-relaxed text-white/80 [animation-delay:520ms] motion-safe:animate-[diwa-rise_1600ms_var(--ease-soft)_both]">
-            {lead}
+    <header className="az-sky relative overflow-hidden">
+      <Container className="relative z-10 grid items-center gap-12 pt-36 pb-16 sm:pt-44 sm:pb-24 md:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <p className="az-tag animate-rise-sm intro-delay" style={introDelay(100)}>
+            {eyebrow}
           </p>
-        ) : null}
+          <h1 className="mt-6 max-w-[17ch] text-[clamp(34px,4.8vw,62px)]">
+            <SplitWords text={title} base={0.2} />
+          </h1>
+          {lead ? (
+            <p
+              className="animate-rise intro-delay text-muted mt-7 max-w-[54ch] text-lg leading-relaxed"
+              style={introDelay(560)}
+            >
+              {lead}
+            </p>
+          ) : null}
+        </div>
+        {art === "products" ? (
+          <Scene3D name="hero" className="h-[380px] md:h-[520px]">
+            <PageArt name="products" />
+          </Scene3D>
+        ) : (
+          <Reveal className="relative pb-10 pl-6 sm:pl-10">
+            <div className="wipe relative aspect-[5/4] overflow-hidden rounded-3xl">
+              <Image src={image} alt="" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+            </div>
+            {art ? (
+              <div className="az-glass absolute bottom-0 left-0 w-[56%] rounded-2xl p-4">
+                <PageArt name={art} />
+              </div>
+            ) : null}
+          </Reveal>
+        )}
       </Container>
     </header>
   );
@@ -144,7 +185,7 @@ export function MediaCard({
 }) {
   const inner = (
     <>
-      <div className="aspect-[4/3] overflow-hidden">
+      <div className="wipe aspect-[4/3] overflow-hidden">
         <Image
           src={image}
           alt=""
@@ -165,7 +206,7 @@ export function MediaCard({
         </p>
         {cta ? (
           <span className="text-indigo mt-5 text-sm font-semibold">
-            {cta} →
+            {cta} <span className="btn-arrow">→</span>
           </span>
         ) : null}
       </div>
@@ -184,17 +225,19 @@ export function MediaCard({
   );
 }
 
-/** Primary / ghost buttons. */
+/** Primary / ghost buttons. The arrow slides on hover. */
 export function Button({
   children,
   href,
   variant = "primary",
   className = "",
+  style,
 }: {
   children: ReactNode;
   href: string;
   variant?: "primary" | "ghost" | "white";
   className?: string;
+  style?: CSSProperties;
 }) {
   const styles = {
     primary:
@@ -207,9 +250,13 @@ export function Button({
   return (
     <a
       href={href}
-      className={`inline-flex items-center rounded-lg px-7 py-3.5 text-[15px] font-semibold transition-all duration-[450ms] ease-[var(--ease-soft)] hover:-translate-y-0.5 ${styles} ${className}`}
+      style={style}
+      className={`inline-flex items-center gap-2.5 rounded-lg px-7 py-3.5 text-[15px] font-semibold transition-all duration-[450ms] ease-[var(--ease-soft)] hover:-translate-y-0.5 ${styles} ${className}`}
     >
       {children}
+      <span aria-hidden className="btn-arrow">
+        →
+      </span>
     </a>
   );
 }

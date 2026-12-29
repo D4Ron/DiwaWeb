@@ -18,6 +18,11 @@ services:
     environment:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
+    # Names are in web/.env.example. The file is gitignored; without it the site
+    # runs on its local content and logs form submissions.
+    env_file:
+      - path: ./web/.env.local
+        required: false
 
   dev:
     profiles: ["dev"]

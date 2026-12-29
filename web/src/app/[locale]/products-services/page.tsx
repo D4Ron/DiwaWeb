@@ -13,7 +13,7 @@ import {
 const SECTIONS = [
   {
     key: "manufacturing",
-    image: "/images/products/branded-cylinders.jpg",
+    image: "/images/facility/production-line.jpg",
   },
   {
     key: "requalification",
@@ -46,7 +46,8 @@ export default async function ProductsPage({
         eyebrow={t("pageEyebrow")}
         title={t("pageTitle")}
         lead={t("pageLead")}
-        image="/images/products/branded-cylinders-wide.jpg"
+        image="/images/facility/warehouse-cylinders.jpg"
+        art="products"
       />
 
       {/* Quality statement in the wave band. */}
@@ -77,7 +78,7 @@ export default async function ProductsPage({
               }`}
             >
               <Reveal>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                <div className="wipe relative aspect-[4/3] overflow-hidden rounded-2xl">
                   <Image
                     src={section.image}
                     alt=""

@@ -77,7 +77,7 @@ export const articles: Article[] = [
   {
     id: "foire-lome-2024",
     date: "2025-04-11",
-    image: "/images/products/branded-cylinders.jpg",
+    image: "/images/products/cylinder-lineup.jpg",
     slug: {
       fr: "diwa-industries-a-la-19e-foire-internationale-de-lome-une-vitrine-pour-linnovation-et-la-qualite",
       en: "diwa-industries-at-the-19th-lome-international-trade-fair",

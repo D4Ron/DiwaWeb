@@ -84,9 +84,20 @@ that nothing was sent. That is intentional, so preview deployments work.
 | `CONTACT_FROM` | Resend | From address on a verified domain |
 | `CONTACT_TO` | no | Defaults to `info@diwaindustries.tg` |
 | `CAREERS_TO` | no | Falls back to `CONTACT_TO` |
+| `BONPLAN_URL` | no | Connection link from the Bon Plan admin. Unset: local posters |
+| `BONPLAN_WEBHOOK_SECRET` | no | Immediate Bons Plans updates, see below |
 
-Environment variables are read **at build time**. Changing one requires a
-redeploy, not just a restart.
+On Vercel, changing a variable requires a redeploy. With Docker or a Node host
+they are read by the running server: restart it, no rebuild needed. Docker
+Compose reads them from `web/.env.local` when that file exists.
+
+### Bons Plans (central API)
+
+The page is edited in the group's Bon Plan admin. Set `BONPLAN_URL` to the link
+from Sites → Diwa → Connexion du site; content refreshes within a minute. For
+immediate updates, set the webhook URL in the admin to
+`https://<site>/api/bonplan/revalidate` and copy the generated secret into
+`BONPLAN_WEBHOOK_SECRET`.
 
 ---
 

@@ -1,9 +1,9 @@
 # Diwa Industries — website rework
 
 A rebuild of [diwaindustries.tg](https://diwaindustries.tg), replacing the
-WordPress + Divi 4.27 site with Next.js. The brand is unchanged: same indigo,
-same works green, same Urbanist typeface. What changes is the delivery layer,
-the typographic scale, and a small, deliberate motion system.
+WordPress + Divi 4.27 site with Next.js. The logo and the Urbanist typeface are
+unchanged. The design is the one the client approved in December 2026: electric
+blue, sky and lilac, with 3D cylinders and line drawings.
 
 Rework plan and design rationale:
 <https://claude.ai/code/artifact/7ceef4ed-68d9-4181-924a-c9f2319d5eca>
@@ -13,8 +13,9 @@ Rework plan and design rationale:
 | Layer | Choice |
 | --- | --- |
 | Framework | Next.js 16.3 (App Router), React 19, TypeScript |
-| Styling | Tailwind CSS v4, tokens in `web/src/app/globals.css` |
-| Motion | `motion` (Motion for React) |
+| Styling | Tailwind CSS v4, tokens in `web/src/app/globals.css`, the look in `web/src/app/site.css` |
+| Motion | CSS transitions, `src/components/Motion.tsx` |
+| 3D | three.js, loaded only when a scene is near the screen |
 | Languages | `next-intl` — **French default at `/`**, English at `/en`|
 | Runtime | Node 24 Alpine, `output: "standalone"` |
 
@@ -74,21 +75,33 @@ web/                 the Next.js application
   src/i18n/          locale routing, navigation helpers, request config
   src/components/    Header, Footer, LocaleSwitch, Motion primitives
   src/app/[locale]/  layout and pages
+  src/components/three/  3D cylinder model and scenes
 docker-compose.yml   production and dev services
 ```
 
-## Design — Direction A ("Maison")
-
-Chosen from three directions presented as a comparison page. It keeps the
-existing identity untouched and reinstates the wave section separators from
-the earlier Diwa site.
+## Design
 
 | Token | Value | Role |
 | --- | --- | --- |
-| Indigo | `#5D5B9D` | Primary — buttons, links, wave bands |
-| Deep navy | `#1A1A3D` | Hero scrims, footer |
-| Works green | `#455F53` | Sustainability and QSE only |
-| Mint | `#EEF4F1` | Alternating ground behind the wave bands |
+| `indigo` | `#1D3DF5` | Electric blue: buttons, links, wave bands |
+| `indigo-light` | `#7CC7FF` | Sky: accents on dark ground |
+| `works-green` | `#4A3FC4` | Violet: ticks, sustainability |
+| `navy` | `#0A1240` | Process band, footer |
+| `mint` | `#EFF6FF` | Alternating ground |
+
+Token names predate the palette and were kept so components did not change.
+
+### 3D and drawings
+
+- `src/components/three/cylinder.ts` builds the cylinder in code from five
+  sizes; there are no model files. Scenes: `hero`, `anatomy` (exploded view,
+  driven by the scroll) and `range`.
+- `Scene3D` downloads three.js only when the scene is near the screen, pauses
+  off-screen, and draws one still frame under reduced motion. Its children (a
+  line drawing) show until the first frame, and stay if WebGL is missing.
+- Line drawings are SVG, in `src/components/Drawings.tsx`.
+- Part names follow the ISO 14245 / 15995 vocabulary (*robinet de bouteille de
+  GPL*, *LPG cylinder valve*). They live in `home.anatomy` in the message files.
 
 ## Motion
 
@@ -98,7 +111,7 @@ Three tempos, and every animated element belongs to exactly one:
 | --- | --- | --- |
 | Entrance | 1250ms, 18px travel, expo-out, staggered 140ms | Hero cascade, section reveals, card grids. Runs once. |
 | Response | 250–450ms | Hover lifts, focus rings, buttons |
-| Ambient | 11s / 14s waves, 34s hero drift, 46s marquee | Separators, hero, certification strip |
+| Ambient | 11s / 14s waves, 18s requalification loop | Separators, loop drawing |
 
 The entrance curve is `cubic-bezier(0.16, 1, 0.3, 1)`. An earlier pass ran at
 700ms over 32px, which read as a snap; expo-out over a longer distance in time
@@ -117,18 +130,22 @@ resynchronise and the shape never visibly repeats.
   JavaScript the rules never apply and every section renders at full opacity.
   A JS library setting `opacity: 0` inline was tried first and rejected for
   exactly this reason. Verify with:
-  `curl -s localhost:3000/ | grep -c 'style="opacity:0'` — the only hits
-  should be the two inactive hero frames.
+  `curl -s localhost:3000/ | grep -c 'style="opacity:0'`, which should print 0.
 - **`prefers-reduced-motion` is honoured** in `globals.css` at the rule level,
   including an override that forces revealed content visible, so no component
   can opt out by accident.
 
-## Hero video
+## Bons Plans
 
-The homepage hero currently crossfades three plant stills with a slow Ken
-Burns drift, standing in for a video loop that has not been produced yet.
-`HeroRotator` in `src/components/Motion.tsx` is the swap point. The first
-frame renders at full opacity server-side, so the hero is never blank.
+`/bons-plans` reads its posters, text cards and layout from the group's
+**Bon Plan API**. One setting, `BONPLAN_URL`: the connection link from the Bon
+Plan admin (Sites → Diwa → Connexion du site). Unset, or with the API down, the
+page shows its local posters.
+
+It is read on the server and refreshed every 60 s, so the variable can be set on
+a running container without a rebuild. For immediate updates, set the site's
+webhook in the admin to `https://<site>/api/bonplan/revalidate` and put its
+secret in `BONPLAN_WEBHOOK_SECRET`.
 
 ## Email delivery
 
@@ -193,11 +210,8 @@ success either way, so this fails quietly.
 
 ## Known gaps
 
-- **The hero video does not exist yet.** The stand-in is described above.
-- **The imagery is the existing library**, reused as-is per the client's
-  brief. It is AI-generated rather than photography of the Blitta plant —
-  see `assets/README.md` for what is in it and a production brief for
-  generating a non-repeating replacement set when that is wanted.
+- **No real photo of the CO₂ line.** Its card shows the outside of the plant.
+  The AI-generated cylinder pictures were removed in December 2026.
 - No job listings on Careers — the page invites speculative applications
   instead, matching the live site, which lists no openings either.
 - The contact form logs submissions unless `RESEND_API_KEY` is set; see

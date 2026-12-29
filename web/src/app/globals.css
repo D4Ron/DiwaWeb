@@ -1,38 +1,38 @@
 @import "tailwindcss";
 
 /*
- * Diwa Industries — Direction A ("Maison").
+ * Diwa Industries: tokens, base type and shared motion. The look itself
+ * (3D, drawings, header, bands) is in site.css.
  *
- * Colours are taken verbatim from the live site so the brand carries over
- * unchanged. Two things are deliberately different:
- *   1. The typographic scale. The old site set every heading solid
- *      (45px type on a 45px line-height), which made multi-line headings
- *      collide.
- *   2. The motion tempo. Entrances run long and land softly; the old
- *      site had none at all, and the first pass at these was too quick.
+ * Electric blue, sky and lilac, approved by the client in December 2026.
+ * Token names predate that palette: "indigo" is the electric blue, and
+ * "works-green" is the violet used for ticks and sustainability.
  */
 @theme {
   /* Brand ------------------------------------------------------------- */
-  --color-indigo: #5d5b9d;
-  --color-indigo-deep: #46447c;
-  --color-indigo-light: #8886c4;
-  --color-indigo-soft: #eae8f4;
-  --color-navy: #1a1a3d;
-  --color-navy-deep: #141430;
-  --color-works-green: #455f53;
-  --color-works-green-soft: #e4ede8;
+  --color-indigo: #1d3df5;
+  --color-indigo-deep: #1229bd;
+  --color-indigo-light: #7cc7ff;
+  --color-indigo-soft: #e4eeff;
+  --color-navy: #0a1240;
+  --color-navy-deep: #dcebff;
+  --color-works-green: #4a3fc4;
+  --color-works-green-soft: #ece7ff;
 
   /* Neutrals — mint is the alternating ground behind the wave bands --- */
   --color-paper: #ffffff;
-  --color-mint: #eef4f1;
-  --color-surface: #f7f6fa;
-  --color-ink: #1a1a3d;
-  --color-ink-2: #3d3b57;
-  --color-muted: #6b6880;
-  --color-rule: #e6e3ef;
+  --color-mint: #eff6ff;
+  --color-surface: #f4f8ff;
+  --color-ink: #0a1240;
+  --color-ink-2: #2b3563;
+  --color-muted: #56618c;
+  --color-rule: #d6e2f8;
 
   --font-display: var(--font-urbanist), system-ui, sans-serif;
   --font-body: var(--font-urbanist), system-ui, sans-serif;
+
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
   /* Motion — soft expo landing, long durations, short travel ---------- */
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -116,17 +116,6 @@
   }
 
   /* --- hero media: very slow drift, stands in for the video loop ---- */
-  @keyframes diwa-kenburns {
-    0% {
-      transform: scale(1.06) translate3d(0, 0, 0);
-    }
-    50% {
-      transform: scale(1.16) translate3d(-1.5%, -1.5%, 0);
-    }
-    100% {
-      transform: scale(1.06) translate3d(0, 0, 0);
-    }
-  }
 
   /*
    * --- separators ---
@@ -168,9 +157,6 @@
     animation: diwa-rule 1100ms var(--ease-soft) both;
     transform-origin: left;
   }
-  .animate-kenburns {
-    animation: diwa-kenburns 34s ease-in-out infinite;
-  }
   .animate-wave-a {
     animation: diwa-wave-a 11s ease-in-out infinite;
   }
@@ -203,51 +189,258 @@
     transform: none;
   }
 
-  /* Index-driven stagger, so the markup stays declarative. */
-  html.js .stagger > .stagger-item:nth-child(1) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 0);
-  }
-  html.js .stagger > .stagger-item:nth-child(2) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 1);
-  }
-  html.js .stagger > .stagger-item:nth-child(3) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 2);
-  }
-  html.js .stagger > .stagger-item:nth-child(4) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 3);
-  }
-  html.js .stagger > .stagger-item:nth-child(5) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 4);
-  }
-  html.js .stagger > .stagger-item:nth-child(n + 6) {
-    transition-delay: calc(var(--stagger-step, 0.14s) * 5);
+  /*
+   * Index-driven stagger, so the markup stays declarative. The delay lives
+   * in --d rather than directly in transition-delay so that nested pieces
+   * (an image wipe inside a card) can pick up the same timing.
+   */
+  .stagger > .stagger-item:nth-child(1) { --d: calc(var(--stagger-step, 0.14s) * 0); }
+  .stagger > .stagger-item:nth-child(2) { --d: calc(var(--stagger-step, 0.14s) * 1); }
+  .stagger > .stagger-item:nth-child(3) { --d: calc(var(--stagger-step, 0.14s) * 2); }
+  .stagger > .stagger-item:nth-child(4) { --d: calc(var(--stagger-step, 0.14s) * 3); }
+  .stagger > .stagger-item:nth-child(5) { --d: calc(var(--stagger-step, 0.14s) * 4); }
+  .stagger > .stagger-item:nth-child(6) { --d: calc(var(--stagger-step, 0.14s) * 5); }
+  .stagger > .stagger-item:nth-child(7) { --d: calc(var(--stagger-step, 0.14s) * 6); }
+  .stagger > .stagger-item:nth-child(n + 8) { --d: calc(var(--stagger-step, 0.14s) * 7); }
+
+  html.js .stagger > .stagger-item {
+    transition-delay: var(--d, 0s);
   }
 
-  .marquee {
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 8%,
-      #000 92%,
-      transparent
-    );
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 8%,
-      #000 92%,
-      transparent
-    );
-  }
 
-  @keyframes diwa-marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 
-  .marquee-track {
-    animation: diwa-marquee 46s linear infinite;
+}
+
+/* ==========================================================================
+   Redesign motion layer
+   Patterns drawn from industry peers: a branded loader (Butagaz), hero
+   entry cards over a moving image (Hexagon Purus, Worthington), a product
+   lineup (Galp, Butagaz). Everything below obeys the same two rules as the
+   reveals above: gated on html.js where it hides anything, and collapsed by
+   prefers-reduced-motion.
+   ========================================================================== */
+
+/* --- intro offset: hero entrances wait for the loader on first visit --- */
+html.js:not(.seen) {
+  --intro: 1.15s;
+}
+
+/* --- loader ------------------------------------------------------------- */
+.diwa-loader {
+  display: none;
+}
+
+html.js:not(.seen) .diwa-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-navy-deep);
+  /* Leaves on its own via CSS, so it can never hang on slow hydration. */
+  animation: diwa-loader-out 700ms cubic-bezier(0.76, 0, 0.24, 1) 1.05s forwards;
+}
+
+.diwa-loader-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  animation: diwa-loader-mark-out 500ms var(--ease-soft) 0.95s forwards;
+}
+
+.diwa-loader-fill {
+  transform-origin: bottom;
+  animation: diwa-loader-fill 900ms cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+}
+
+.diwa-loader-word {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: rgba(255, 255, 255, 0.6);
+  animation: diwa-fade 700ms var(--ease-soft) 0.25s both;
+}
+
+@keyframes diwa-loader-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes diwa-loader-mark-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes diwa-loader-out {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* --- scroll progress ---------------------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--color-indigo-light), var(--color-indigo));
+  pointer-events: none;
+}
+
+/* --- headline split: words rise out of a mask --------------------------- */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders so the mask never clips g, p, ç */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.split-word > span {
+  display: inline-block;
+  animation: diwa-split 1150ms var(--ease-soft) both;
+  animation-delay: calc(var(--intro, 0s) + var(--base, 0.2s) + var(--i, 0) * 65ms);
+}
+
+@keyframes diwa-split {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+/* Delays hero pieces behind the loader on first visit. */
+.intro-delay {
+  animation-delay: calc(var(--intro, 0s) + var(--delay, 0s)) !important;
+}
+
+/* --- section headings slide out of their own box ------------------------ */
+.mask-heading {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+html.js .reveal .mask-heading > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1200ms var(--ease-soft);
+}
+
+html.js .reveal.in .mask-heading > span {
+  transform: none;
+}
+
+/* --- image wipe: images uncover upward, then settle from a slight zoom --- */
+html.js .wipe {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1300ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(var(--d, 0s) + 0.08s);
+}
+
+html.js .wipe img {
+  transform: scale(1.14);
+  transition: transform 1800ms var(--ease-soft);
+  transition-delay: calc(var(--d, 0s) + 0.08s);
+}
+
+html.js .reveal.in .wipe,
+html.js .stagger.in .wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+html.js .reveal.in .wipe img,
+html.js .stagger.in .wipe img {
+  transform: none;
+}
+
+/* --- blueprint grid: a faint technical ground for the industrial bands -- */
+.bg-blueprint {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* --- button arrow ------------------------------------------------------- */
+.btn-arrow {
+  display: inline-block;
+  transition: transform 450ms var(--ease-soft);
+}
+
+a:hover > .btn-arrow,
+a:focus-visible > .btn-arrow,
+.group:hover .btn-arrow {
+  transform: translateX(5px);
+}
+
+/* --- process line ------------------------------------------------------- */
+.process-track {
+  transform-origin: left;
+}
+
+html.js .process-track {
+  transform: scaleX(0);
+  transition: transform 2400ms cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+
+html.js .process.in .process-track {
+  transform: scaleX(1);
+}
+
+.process-dot {
+  transition:
+    background-color 500ms var(--ease-soft),
+    box-shadow 500ms var(--ease-soft),
+    transform 500ms var(--ease-soft);
+  transition-delay: calc(0.2s + var(--i, 0) * 0.3s);
+}
+
+.process.in .process-dot {
+  background-color: var(--color-indigo-light);
+  box-shadow: 0 0 0 6px rgba(136, 134, 196, 0.18);
+  transform: scale(1.1);
+}
+
+html.js .process-label {
+  opacity: 0.35;
+  transform: translateY(6px);
+  transition:
+    opacity 700ms var(--ease-soft),
+    transform 700ms var(--ease-soft);
+  transition-delay: calc(0.3s + var(--i, 0) * 0.3s);
+}
+
+html.js .process.in .process-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* Used for the two frames between tabs: snap to the start, don't animate. */
+.process-reset,
+.process-reset * {
+  transition: none !important;
+}
+
+/* Vertical on small screens: the track runs down instead of across. */
+@media (max-width: 1023px) {
+  .process-track {
+    transform-origin: top;
+  }
+  html.js .process-track {
+    transform: scaleY(0);
+  }
+  html.js .process.in .process-track {
+    transform: scaleY(1);
   }
 }
 
@@ -264,6 +457,29 @@
   /* Never hold content back when motion is unwanted. */
   html.js .reveal,
   html.js .stagger > .stagger-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.js .wipe {
+    clip-path: none !important;
+  }
+
+  html.js .reveal .mask-heading > span,
+  .split-word > span {
+    transform: none !important;
+  }
+
+  .diwa-loader,
+  .scroll-progress {
+    display: none !important;
+  }
+
+  .process-track {
+    transform: none !important;
+  }
+
+  .process-label {
     opacity: 1 !important;
     transform: none !important;
   }

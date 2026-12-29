@@ -19,6 +19,7 @@ export default async function SpontaneousApplicationPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/facility/production-line.jpg"
+        art="careers"
       />
 
       <section className="py-24 sm:py-28">

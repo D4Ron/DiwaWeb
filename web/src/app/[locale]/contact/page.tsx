@@ -41,6 +41,7 @@ export default async function ContactPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/facility/plant-exterior.jpg"
+        art="contact"
       />
 
       <section className="py-24 sm:py-28">

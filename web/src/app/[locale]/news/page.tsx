@@ -1,3 +1,5 @@
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/Motion";
 import { Container, MediaCard, PageHero } from "@/components/Blocks";
@@ -11,7 +13,7 @@ export default async function NewsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("news");
-  const loc = locale as "fr" | "en";
+  const loc = locale as Locale;
 
   return (
     <>
@@ -20,6 +22,7 @@ export default async function NewsPage({
         title={t("pageTitle")}
         lead={t("pageLead")}
         image="/images/facility/warehouse-cylinders.jpg"
+        art="news"
       />
 
       <section className="py-24 sm:py-28">
@@ -37,11 +40,10 @@ export default async function NewsPage({
                     year: "numeric",
                   })}
                   cta={t("readMore")}
-                  href={
-                    locale === "fr"
-                      ? `/actualites/${article.slug.fr}`
-                      : `/en/news/${article.slug.en}`
-                  }
+                  href={getPathname({
+                    locale: loc,
+                    href: { pathname: "/news/[slug]", params: { slug: article.slug[loc] } },
+                  })}
                 />
               </StaggerItem>
             ))}
